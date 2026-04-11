@@ -25,12 +25,12 @@ class TelegramController extends Controller
 
         if (!$chatId) return $this->formatResponse(200, 'success', []);
 
-        $chat = ChatId::where('telegram_id', $chatId)->first();
-        if (!$chat) return $this->formatResponse(200, 'success', []);
-
         if ($text == "/start") {
             $this->handleStart($data['message']['chat']);
         }
+
+        $chat = ChatId::where('telegram_id', $chatId)->first();
+        if (!$chat) return $this->formatResponse(200, 'success', []);
 
         // Contoh parsing input keuangan
         // Format: -10000 makan siang
