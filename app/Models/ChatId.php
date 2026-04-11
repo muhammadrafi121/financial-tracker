@@ -10,5 +10,6 @@ class ChatId extends Model
 {
     use CrudTrait;
     use SoftDeletes;
-    //
+
+    protected $fillable = ['full_name', 'telegram_id', 'is_active'];
 }

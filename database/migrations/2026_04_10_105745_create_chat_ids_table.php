@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('chat_ids', function (Blueprint $table) {
             $table->id();
             $table->string('full_name')->nullable();
-            $table->string('chat_id')->nullable();
+            $table->string('telegram_id')->nullable();
             $table->boolean('is_active')->nullable();
             $table->timestamps();
             $table->softDeletes();

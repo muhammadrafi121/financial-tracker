@@ -13,14 +13,15 @@ return new class extends Migration
     {
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('chat_id')->nullable();
+            $table->unsignedBigInteger('telegram_id')->nullable();
             $table->string('type')->nullable();
             $table->text('desc')->nullable();
             $table->double('amount')->nullable();
+            $table->dateTime('date_time')->nullable();
             $table->timestamps();
             $table->softDeletes();
 
-            $table->foreign('chat_id')->references('id')->on('chat_ids')->nullOnDelete();
+            $table->foreign('telegram_id')->references('id')->on('chat_ids')->nullOnDelete();
         });
     }
 
