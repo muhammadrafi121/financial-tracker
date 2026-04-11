@@ -23,14 +23,13 @@ class TelegramController extends Controller
         $chatId = $data['message']['chat']['id'] ?? null;
         $text = $data['message']['text'] ?? '';
 
-        if (!$chatId) return $this->formatResponse(401, 'Unauthorized', []);
+        if (!$chatId) return $this->formatResponse(200, 'success', []);
 
         $chat = ChatId::where('telegram_id', $chatId)->first();
-        if (!$chat) return $this->formatResponse(401, 'Unauthorized', []);
+        if (!$chat) return $this->formatResponse(200, 'success', []);
 
         if ($text == "/start") {
             $this->handleStart($data['message']['chat']);
-            return $this->formatResponse(200, 'success', []);
         }
 
         // Contoh parsing input keuangan
@@ -62,7 +61,9 @@ class TelegramController extends Controller
             }
 
             $dateTimeFormatted = $transactionDate->format('d M Y H:i');
-            $msg = ($type == 'income' ? 'Pemasukan' : 'Pengeluaran') . " tercatat:\n💰 Jumlah: $amount\n🗓️ Tanggal: $dateTimeFormatted\n📃 Keterangan: $desc";
+            $msg = ($type == 'income' ? 'Pemasukan' : 'Pengeluaran') .
+                " tercatat:\n💰 Jumlah: Rp" . number_format($amount, 0, ',', '.') .
+                "\n🗓️ Tanggal: $dateTimeFormatted\n📃 Keterangan: $desc";
             $this->sendMessage($chatId, $msg);
         } else if (str_starts_with(strtolower($text), 'rekap')) {
             return $this->handleRekap($chatId, $text);
@@ -81,10 +82,10 @@ class TelegramController extends Controller
         $chat = ChatId::where('telegram_id', $chatId)->first();
 
         // ✅ Jika sudah terdaftar
-        if ($chat) return $this->sendMessage($chatId, "Selamat datang kembali 👋");
+        if ($chat) $this->sendMessage($chatId, "Selamat datang kembali 👋");
 
         // ❌ Jika registrasi ditutup
-        if (env("ALLOW_REGISTRATION") != true) return $this->sendMessage($chatId, "Maaf, bot ini hanya untuk penggunaan pribadi 🙏");
+        if (env("ALLOW_REGISTRATION") != true) $this->sendMessage($chatId, "Maaf, bot ini hanya untuk penggunaan pribadi 🙏");
 
         DB::beginTransaction();
 
@@ -96,11 +97,11 @@ class TelegramController extends Controller
             $newChat->save();
 
             DB::commit();
-            return $this->sendMessage($chatId, "Registrasi berhasil 🎉\nSilakan mulai mencatat keuangan.");
+            $this->sendMessage($chatId, "Registrasi berhasil 🎉\nSilakan mulai mencatat keuangan.");
         } catch (\Throwable $th) {
             Log::error($th);
             DB::rollBack();
-            return $this->sendMessage($chatId, "Registrasi gagal");
+            $this->sendMessage($chatId, "Registrasi gagal");
         }
     }
 
@@ -230,7 +231,7 @@ class TelegramController extends Controller
         $range = $this->parseRekapRange($text);
 
         if (!$range) {
-            return $this->sendMessage(
+            $this->sendMessage(
                 $chatId,
                 "Format tidak dikenali 😅\n\nContoh:\n" .
                     "- rekap hari ini\n" .
@@ -258,7 +259,7 @@ class TelegramController extends Controller
             "💸 Pengeluaran: Rp" . number_format($expense, 0, ',', '.') . "\n" .
             "🧮 Saldo: Rp" . number_format($balance, 0, ',', '.');
 
-        return $this->sendMessage($chatId, $message);
+        $this->sendMessage($chatId, $message);
     }
 
     private function sendMessage($chatId, $text)
@@ -269,5 +270,7 @@ class TelegramController extends Controller
             'chat_id' => $chatId,
             'text' => $text
         ]);
+
+        return $this->formatResponse(200, 'success', []);
     }
 }
